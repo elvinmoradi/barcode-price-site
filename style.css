@@ -1,0 +1,1 @@
+body{font-family:sans-serif;background:linear-gradient(135deg,#0f172a,#4338ca);display:flex;justify-content:center;align-items:center;min-height:100vh}.panel{background:#ffffffee;padding:20px;border-radius:18px;max-width:800px;width:95%}video,input,button{width:100%;margin:8px 0;padding:10px;border-radius:10px}#result{font-weight:bold}
