@@ -1,22 +1,1100 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NOVA COIN</title>
+<meta name="theme-color" content="#0a0c1a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg-void:#080a16;
+    --bg-void-2:#0d1024;
+    --bg-panel:#131629;
+    --bg-panel-2:#1b1f3d;
+    --bg-panel-border:#2a2f57;
+    --nova-gold:#ffb84d;
+    --nova-gold-dark:#d98f2a;
+    --plasma-pink:#ff5c8a;
+    --cosmic-violet:#7b61ff;
+    --cyan-glow:#5ee6ff;
+    --text-primary:#eef0ff;
+    --text-muted:#8890b5;
+    --text-dim:#5b6188;
+    --success:#4ade80;
+    --danger:#ff5c6a;
+    --font-display:'Orbitron', sans-serif;
+    --font-body:'Vazirmatn', sans-serif;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; padding:0; height:100%; overflow:hidden;
+    background:var(--bg-void);
+    color:var(--text-primary);
+    font-family:var(--font-body);
+    touch-action:none;
+    overscroll-behavior:none;
+    user-select:none;
+  }
+  #stars{position:fixed; inset:0; z-index:0; display:block;}
+  #app{
+    position:relative; z-index:1;
+    height:100%; width:100%;
+    display:flex; flex-direction:column;
+    padding-top:calc(var(--safe-top) + 10px);
+    padding-bottom:calc(var(--safe-bottom) + 4px);
+    max-width:520px; margin:0 auto;
+  }
 
-<!doctype html><html lang="fa" dir="rtl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Super Barcode Demo</title>
-<link rel="stylesheet" href="style.css">
-</head><body>
-<div class="panel">
-<h1>🚀 سیستم مدیریت بارکد</h1>
-<input id="search" placeholder="جستجوی بارکد یا نام">
-<button id="start">📷 شروع دوربین</button>
-<video id="video" autoplay playsinline></video>
-<div id="result">منتظر اسکن...</div>
-<ul>
-<li>📊 داشبورد نمونه</li>
-<li>⚠️ هشدار کمبود موجودی</li>
-<li>🖼️ تصویر محصول (قابل توسعه)</li>
-<li>🏷️ چاپ لیبل (قابل توسعه)</li>
-<li>🤖 قیمت‌گذاری هوشمند (نمونه)</li>
-</ul>
+  /* ---------- TOP BAR ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 16px; gap:10px;
+  }
+  .profile{
+    display:flex; align-items:center; gap:8px;
+  }
+  .avatar{
+    width:38px; height:38px; border-radius:50%;
+    background:linear-gradient(145deg,var(--cosmic-violet),var(--plasma-pink));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:15px; color:#fff;
+    border:2px solid var(--bg-panel-border);
+    overflow:hidden;
+  }
+  .avatar img{width:100%; height:100%; object-fit:cover;}
+  .profile-info{display:flex; flex-direction:column; line-height:1.2;}
+  .profile-name{font-size:13px; font-weight:600;}
+  .league-tag{font-size:11px; font-weight:600;}
+  .settings-btn{
+    width:34px; height:34px; border-radius:10px;
+    background:var(--bg-panel); border:1px solid var(--bg-panel-border);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-muted);
+  }
+
+  /* ---------- BALANCE ---------- */
+  .balance-wrap{ text-align:center; margin-top:8px; }
+  .balance-row{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .coin-icon-sm{
+    width:26px; height:26px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff6df, var(--nova-gold) 55%, var(--nova-gold-dark) 100%);
+    box-shadow:0 0 10px rgba(255,184,77,0.6);
+  }
+  .balance-num{
+    font-family:var(--font-display); font-weight:900; font-size:34px;
+    letter-spacing:0.5px;
+    background:linear-gradient(180deg,#fff, #d7dcff 70%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    direction:ltr;
+  }
+  .hour-rate{
+    font-size:11.5px; color:var(--text-muted); margin-top:2px;
+    direction:rtl;
+  }
+  .hour-rate span{color:var(--success); font-weight:600; direction:ltr; display:inline-block;}
+
+  /* ---------- LEVEL PROGRESS ---------- */
+  .level-progress{ padding:10px 24px 0; }
+  .level-labels{
+    display:flex; justify-content:space-between; font-size:10.5px;
+    color:var(--text-dim); margin-bottom:4px; font-weight:600;
+  }
+  .level-bar{
+    height:7px; border-radius:5px; background:var(--bg-panel);
+    border:1px solid var(--bg-panel-border); overflow:hidden;
+  }
+  .level-bar-fill{
+    height:100%; border-radius:5px;
+    background:linear-gradient(90deg,var(--cosmic-violet),var(--plasma-pink));
+    transition:width .4s ease;
+  }
+
+  /* ---------- MAIN TAP AREA ---------- */
+  .tap-area{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    position:relative; min-height:0;
+  }
+  .collect-bubble{
+    position:absolute; top:6px; background:var(--bg-panel-2);
+    border:1px solid var(--nova-gold); border-radius:999px;
+    padding:7px 16px; font-size:12.5px; font-weight:600;
+    display:flex; align-items:center; gap:6px; cursor:pointer;
+    box-shadow:0 0 16px rgba(255,184,77,0.25);
+    animation:floatY 2.4s ease-in-out infinite;
+  }
+  @keyframes floatY{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-4px);} }
+  .collect-bubble.hidden{display:none;}
+
+  .coin-stage{
+    position:relative; width:min(64vw,270px); height:min(64vw,270px);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .corona{
+    position:absolute; inset:-14%;
+    border-radius:50%;
+    background:conic-gradient(from 0deg, var(--nova-gold), var(--plasma-pink), var(--cosmic-violet), var(--cyan-glow), var(--nova-gold));
+    filter:blur(22px); opacity:0.55;
+    animation:spin 9s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .coin{
+    position:relative; width:100%; height:100%; border-radius:50%;
+    background:radial-gradient(circle at 33% 28%, #fff8e8 0%, var(--nova-gold) 42%, var(--nova-gold-dark) 78%, #92590f 100%);
+    box-shadow:
+      inset 0 -14px 30px rgba(0,0,0,0.35),
+      inset 0 10px 18px rgba(255,255,255,0.35),
+      0 0 50px rgba(255,184,77,0.45);
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .08s ease;
+    cursor:pointer;
+  }
+  .coin:active{ transform:scale(0.94); }
+  .coin-mark{
+    font-family:var(--font-display); font-weight:900; font-size:15%;
+    color:rgba(90,54,0,0.55); letter-spacing:1px;
+  }
+  .ring{
+    position:absolute; border-radius:50%; border:2px solid var(--nova-gold);
+    pointer-events:none; opacity:0.8;
+  }
+  .float-txt{
+    position:absolute; font-family:var(--font-display); font-weight:800; font-size:20px;
+    color:var(--nova-gold); pointer-events:none; text-shadow:0 0 8px rgba(255,184,77,.7);
+    direction:ltr;
+  }
+  .particle{
+    position:absolute; width:6px; height:6px; border-radius:50%;
+    background:var(--nova-gold); pointer-events:none;
+  }
+
+  .energy-wrap{ width:100%; max-width:320px; padding:0 20px; margin:6px auto 0; }
+  .energy-row{
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:11.5px; color:var(--text-muted); margin-bottom:5px; font-weight:600;
+  }
+  .energy-row .val{ direction:ltr; display:inline-block; color:var(--cyan-glow); }
+  .energy-bar{
+    height:9px; border-radius:6px; background:var(--bg-panel);
+    border:1px solid var(--bg-panel-border); overflow:hidden;
+  }
+  .energy-bar-fill{
+    height:100%; border-radius:6px;
+    background:linear-gradient(90deg,var(--cyan-glow),var(--cosmic-violet));
+    transition:width .3s ease;
+  }
+
+  /* ---------- BOTTOM NAV ---------- */
+  .bottom-nav{
+    display:flex; justify-content:space-around; align-items:center;
+    background:var(--bg-panel); border-top:1px solid var(--bg-panel-border);
+    border-radius:18px 18px 0 0; padding:8px 4px 6px; margin:8px 8px 0;
+  }
+  .nav-btn{
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    color:var(--text-dim); font-size:10.5px; font-weight:600;
+    padding:6px 10px; border-radius:12px; flex:1;
+  }
+  .nav-btn.active{ color:var(--nova-gold); background:rgba(255,184,77,0.08); }
+  .nav-btn svg{ width:20px; height:20px; }
+
+  /* ---------- SCREENS (boost/tasks/friends/stats) ---------- */
+  .screen{
+    position:fixed; inset:0; z-index:5; background:var(--bg-void);
+    display:flex; flex-direction:column;
+    padding-top:calc(var(--safe-top) + 14px);
+    padding-bottom:calc(var(--safe-bottom) + 14px);
+    transform:translateY(100%); transition:transform .28s cubic-bezier(.3,.8,.4,1);
+  }
+  .screen.open{ transform:translateY(0); }
+  .screen-header{
+    display:flex; align-items:center; gap:10px; padding:0 16px 12px;
+    border-bottom:1px solid var(--bg-panel-border);
+  }
+  .back-btn{
+    width:34px; height:34px; border-radius:10px; background:var(--bg-panel);
+    border:1px solid var(--bg-panel-border); display:flex; align-items:center; justify-content:center;
+  }
+  .screen-title{ font-size:16px; font-weight:800; }
+  .screen-sub{ font-size:11.5px; color:var(--text-muted); margin-top:1px; }
+  .screen-body{ flex:1; overflow-y:auto; padding:14px 16px 24px; touch-action:pan-y; }
+
+  .card{
+    background:var(--bg-panel); border:1px solid var(--bg-panel-border);
+    border-radius:16px; padding:13px 14px; margin-bottom:10px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .card-icon{
+    width:42px; height:42px; border-radius:12px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+  .card-main{ flex:1; min-width:0; }
+  .card-title{ font-size:13.5px; font-weight:700; }
+  .card-desc{ font-size:11.5px; color:var(--text-muted); margin-top:2px; }
+  .card-action{
+    flex-shrink:0; padding:8px 14px; border-radius:10px; border:none;
+    font-family:var(--font-body); font-size:12px; font-weight:700; cursor:pointer;
+  }
+  .btn-primary{ background:var(--nova-gold); color:#241400; }
+  .btn-primary:disabled{ background:var(--bg-panel-2); color:var(--text-dim); }
+  .btn-done{ background:rgba(74,222,128,0.15); color:var(--success); }
+  .btn-outline{ background:transparent; border:1px solid var(--bg-panel-border); color:var(--text-primary); }
+
+  .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .stat-box{
+    background:var(--bg-panel); border:1px solid var(--bg-panel-border); border-radius:14px;
+    padding:12px; text-align:center;
+  }
+  .stat-box .num{ font-family:var(--font-display); font-size:19px; font-weight:800; direction:ltr; }
+  .stat-box .lbl{ font-size:10.5px; color:var(--text-muted); margin-top:3px; }
+
+  .ref-link-box{
+    display:flex; align-items:center; gap:8px; background:var(--bg-panel);
+    border:1px dashed var(--bg-panel-border); border-radius:12px; padding:10px 12px; margin-bottom:12px;
+  }
+  .ref-link-box input{
+    flex:1; background:transparent; border:none; color:var(--text-muted);
+    font-size:11px; direction:ltr; text-align:left; outline:none;
+  }
+  .chip-btn{
+    background:var(--nova-gold); color:#241400; border:none; border-radius:10px;
+    padding:9px 14px; font-weight:700; font-size:12.5px; width:100%; margin-bottom:10px;
+  }
+
+  /* ---------- MODAL (daily reward / level up) ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; z-index:20; background:rgba(4,5,12,0.75);
+    display:flex; align-items:center; justify-content:center; padding:20px;
+    backdrop-filter:blur(3px);
+  }
+  .modal-overlay.hidden{ display:none; }
+  .modal-box{
+    background:var(--bg-panel-2); border:1px solid var(--bg-panel-border);
+    border-radius:20px; padding:22px 20px; width:100%; max-width:340px; text-align:center;
+  }
+  .modal-title{ font-size:17px; font-weight:800; margin-bottom:4px; }
+  .modal-sub{ font-size:12px; color:var(--text-muted); margin-bottom:16px; }
+  .streak-row{ display:flex; gap:6px; justify-content:center; margin-bottom:18px; flex-wrap:wrap; }
+  .streak-day{
+    width:38px; height:46px; border-radius:10px; background:var(--bg-panel);
+    border:1px solid var(--bg-panel-border); display:flex; flex-direction:column;
+    align-items:center; justify-content:center; font-size:9.5px; font-weight:700; color:var(--text-dim);
+  }
+  .streak-day.active{ background:rgba(255,184,77,0.12); border-color:var(--nova-gold); color:var(--nova-gold); }
+  .streak-day .d-coin{ font-size:13px; margin-bottom:2px; }
+  .modal-close{
+    margin-top:10px; background:transparent; border:none; color:var(--text-dim);
+    font-size:12px; font-weight:600; padding:6px;
+  }
+
+  .toast{
+    position:fixed; left:50%; top:calc(var(--safe-top) + 60px); transform:translateX(-50%);
+    background:var(--bg-panel-2); border:1px solid var(--nova-gold); color:var(--text-primary);
+    padding:9px 18px; border-radius:999px; font-size:12.5px; font-weight:600;
+    z-index:30; opacity:0; transition:opacity .25s, top .25s; pointer-events:none;
+  }
+  .toast.show{ opacity:1; top:calc(var(--safe-top) + 74px); }
+
+  ::-webkit-scrollbar{ width:0; height:0; }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="profile">
+      <div class="avatar" id="avatar">?</div>
+      <div class="profile-info">
+        <div class="profile-name" id="profileName">مهمان</div>
+        <div class="league-tag" id="leagueTag">غبار کیهانی</div>
+      </div>
+    </div>
+    <div class="settings-btn" id="statsShortcut">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+    </div>
+  </div>
+
+  <!-- BALANCE -->
+  <div class="balance-wrap">
+    <div class="balance-row">
+      <div class="coin-icon-sm"></div>
+      <div class="balance-num" id="balanceNum">0</div>
+    </div>
+    <div class="hour-rate">درآمد غیرفعال: <span id="hourRate">+0</span> در ساعت</div>
+  </div>
+
+  <!-- LEVEL PROGRESS -->
+  <div class="level-progress">
+    <div class="level-labels">
+      <span id="levelCurrentLbl">غبار کیهانی</span>
+      <span id="levelNextLbl">دنباله‌دار</span>
+    </div>
+    <div class="level-bar"><div class="level-bar-fill" id="levelBarFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- TAP AREA -->
+  <div class="tap-area" id="tapArea">
+    <div class="collect-bubble hidden" id="collectBubble">
+      <span>🛰️</span><span id="collectAmount">+0</span><span>برداشت غیرفعال</span>
+    </div>
+    <div class="coin-stage">
+      <div class="corona"></div>
+      <div class="coin" id="coinBtn">
+        <div class="coin-mark">NOVA</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="energy-wrap">
+    <div class="energy-row">
+      <span>⚡ انرژی</span>
+      <span class="val"><span id="energyVal">1000</span>/<span id="energyMax">1000</span></span>
+    </div>
+    <div class="energy-bar"><div class="energy-bar-fill" id="energyBarFill" style="width:100%"></div></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-btn active" data-screen="mine">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      استخراج
+    </div>
+    <div class="nav-btn" data-screen="boost">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h8l-1 8 11-13h-8z"/></svg>
+      تقویت
+    </div>
+    <div class="nav-btn" data-screen="tasks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      ماموریت
+    </div>
+    <div class="nav-btn" data-screen="friends">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      دوستان
+    </div>
+    <div class="nav-btn" data-screen="stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+      آمار
+    </div>
+  </div>
 </div>
-<script src="app.js"></script>
-</body></html>
+
+<!-- ========== BOOST SCREEN ========== -->
+<div class="screen" id="screen-boost">
+  <div class="screen-header">
+    <div class="back-btn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+    <div><div class="screen-title">تقویت‌کننده‌ها</div><div class="screen-sub">قدرت استخراجت رو بالا ببر</div></div>
+  </div>
+  <div class="screen-body" id="boostList"></div>
+</div>
+
+<!-- ========== TASKS SCREEN ========== -->
+<div class="screen" id="screen-tasks">
+  <div class="screen-header">
+    <div class="back-btn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+    <div><div class="screen-title">ماموریت‌ها</div><div class="screen-sub">انجام بده و جایزه بگیر</div></div>
+  </div>
+  <div class="screen-body" id="taskList"></div>
+</div>
+
+<!-- ========== FRIENDS SCREEN ========== -->
+<div class="screen" id="screen-friends">
+  <div class="screen-header">
+    <div class="back-btn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+    <div><div class="screen-title">دعوت دوستان</div><div class="screen-sub">به ازای هر دوست جایزه بگیر</div></div>
+  </div>
+  <div class="screen-body">
+    <div class="stat-grid">
+      <div class="stat-box"><div class="num" id="refCount">0</div><div class="lbl">دوستان دعوت‌شده</div></div>
+      <div class="stat-box"><div class="num" id="refEarned">0</div><div class="lbl">سکه از دعوت</div></div>
+    </div>
+    <div class="ref-link-box">
+      <input id="refLinkInput" readonly>
+      <span style="cursor:pointer" id="copyRefBtn">📋</span>
+    </div>
+    <button class="chip-btn" id="shareRefBtn">اشتراک‌گذاری لینک در تلگرام</button>
+    <div class="card" style="align-items:flex-start">
+      <div class="card-icon" style="background:rgba(123,97,255,0.15);color:var(--cosmic-violet)">ℹ️</div>
+      <div class="card-main">
+        <div class="card-title">هر دوست چقدر جایزه می‌ده؟</div>
+        <div class="card-desc">وقتی دوستت با لینک تو وارد بازی بشه، هر دوی شما ۲۵۰۰ سکه هدیه می‌گیرید. برای ثبت دقیق تعداد دعوت‌ها روی سرور، نیاز به اتصال ربات تلگرام به یک بک‌اند ساده است — راهنمای فایل README رو ببین.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== STATS SCREEN ========== -->
+<div class="screen" id="screen-stats">
+  <div class="screen-header">
+    <div class="back-btn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+    <div><div class="screen-title">پروفایل و آمار</div><div class="screen-sub">پیشرفتت رو ببین</div></div>
+  </div>
+  <div class="screen-body">
+    <div class="stat-grid">
+      <div class="stat-box"><div class="num" id="statTotalEarned">0</div><div class="lbl">کل سکه‌های استخراج‌شده</div></div>
+      <div class="stat-box"><div class="num" id="statTotalTaps">0</div><div class="lbl">تعداد ضربه‌ها</div></div>
+      <div class="stat-box"><div class="num" id="statPerTap">1</div><div class="lbl">سکه به ازای هر ضربه</div></div>
+      <div class="stat-box"><div class="num" id="statStreak">0</div><div class="lbl">روز متوالی حضور</div></div>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(255,184,77,0.15)">🏆</div>
+      <div class="card-main">
+        <div class="card-title" id="statLeagueName">غبار کیهانی</div>
+        <div class="card-desc" id="statLeagueNext">تا رتبه بعدی: ۵۰۰۰ سکه</div>
+      </div>
+    </div>
+    <button class="chip-btn btn-outline" style="margin-top:14px;color:var(--danger);border-color:var(--danger)" id="resetBtn">ریست پیشرفت (فقط تست)</button>
+  </div>
+</div>
+
+<!-- ========== DAILY REWARD MODAL ========== -->
+<div class="modal-overlay hidden" id="dailyModal">
+  <div class="modal-box">
+    <div class="modal-title">🎁 جایزه روزانه</div>
+    <div class="modal-sub">هر روز که برگردی، جایزه‌ت بزرگ‌تر می‌شه</div>
+    <div class="streak-row" id="streakRow"></div>
+    <button class="chip-btn" id="claimDailyBtn">دریافت جایزه</button>
+    <button class="modal-close" id="closeDailyBtn">بعداً</button>
+  </div>
+</div>
+
+<!-- ========== LEVEL UP MODAL ========== -->
+<div class="modal-overlay hidden" id="levelUpModal">
+  <div class="modal-box">
+    <div class="modal-title">🚀 ارتقای رتبه!</div>
+    <div class="modal-sub">تبریک، حالا عضو رده جدیدی هستی:</div>
+    <div style="font-family:var(--font-display);font-size:22px;font-weight:800;margin-bottom:18px" id="newLeagueName">دنباله‌دار</div>
+    <button class="chip-btn" id="closeLevelUpBtn">ادامه</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* =========================================================
+   تنظیمات قابل تغییر توسط سازنده بات
+   ========================================================= */
+const CONFIG = {
+  BOT_USERNAME: "your_bot_username",
+  APP_SHORT_NAME: "novacoin",
+  REFERRAL_BONUS: 2500,
+  ENERGY_REGEN_PER_SEC: 1,
+  MAX_OFFLINE_HOURS: 3,
+};
+
+const LEAGUES = [
+  { name:"غبار کیهانی", min:0 },
+  { name:"دنباله‌دار",   min:5000 },
+  { name:"ستاره",        min:25000 },
+  { name:"نواختر",       min:100000 },
+  { name:"ابرنواختر",    min:500000 },
+  { name:"کهکشان",       min:2000000 },
+];
+
+const BOOSTS = {
+  multitap: {
+    title:"مولتی‌تپ", desc:"سکه بیشتر به ازای هر ضربه", icon:"⚡",
+    color:"var(--nova-gold)", bg:"rgba(255,184,77,0.15)",
+    baseCost:1000, costMul:1.65, effectPerLevel:1, maxLevel:40,
+    valueLabel:function(lvl){ return (1+lvl) + " سکه/ضربه"; }
+  },
+  energy: {
+    title:"سقف انرژی", desc:"ظرفیت باتری انرژی رو زیاد کن", icon:"🔋",
+    color:"var(--cyan-glow)", bg:"rgba(94,230,255,0.15)",
+    baseCost:1500, costMul:1.7, effectPerLevel:500, maxLevel:30,
+    valueLabel:function(lvl){ return (1000+lvl*500) + " انرژی"; }
+  },
+  recharge: {
+    title:"سرعت شارژ", desc:"انرژی سریع‌تر پر بشه", icon:"🔌",
+    color:"var(--plasma-pink)", bg:"rgba(255,92,138,0.15)",
+    baseCost:2000, costMul:1.9, effectPerLevel:1, maxLevel:10,
+    valueLabel:function(lvl){ return (1+lvl) + " انرژی/ثانیه"; }
+  },
+  autobot: {
+    title:"ربات خودکار", desc:"حتی وقتی آفلاینی سکه بساز", icon:"🛰️",
+    color:"var(--cosmic-violet)", bg:"rgba(123,97,255,0.15)",
+    baseCost:5000, costMul:2.0, effectPerLevel:50, maxLevel:25,
+    valueLabel:function(lvl){ return (lvl*50) + " سکه/ساعت"; }
+  }
+};
+
+const TASKS = [
+  { id:"join_channel", title:"عضویت در کانال تلگرام", desc:"عضو کانال رسمی NOVA COIN شو", reward:5000, icon:"📡", url:"https://t.me/" },
+  { id:"follow_x",     title:"فالو در X (توییتر)",     desc:"از اخبار پروژه باخبر شو", reward:3000, icon:"🕊️", url:"https://x.com/" },
+  { id:"notif_on",     title:"فعال‌سازی اعلان‌ها",     desc:"اعلان‌های ربات رو روشن کن", reward:2000, icon:"🔔", url:null },
+  { id:"first_boost",  title:"خرید اولین تقویت‌کننده", desc:"یکی از بوست‌ها رو بخر", reward:2500, icon:"⚡", url:null, autoCheck:"boostPurchased" },
+];
+
+/* =========================================================
+   Telegram WebApp init (با fallback برای تست خارج از تلگرام)
+   ========================================================= */
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : {
+  ready:function(){}, expand:function(){}, setHeaderColor:function(){}, setBackgroundColor:function(){},
+  HapticFeedback:{ impactOccurred:function(){}, notificationOccurred:function(){} },
+  initDataUnsafe:{ user:{ id:0, first_name:"مهمان", photo_url:null }, start_param:null },
+  openTelegramLink:function(url){ window.open(url,"_blank"); },
+  CloudStorage:null
+};
+try{ tg.ready(); tg.expand(); tg.setHeaderColor("#080a16"); tg.setBackgroundColor("#080a16"); }catch(e){}
+try{ tg.disableVerticalSwipes && tg.disableVerticalSwipes(); }catch(e){}
+
+const tgUser = (tg.initDataUnsafe && tg.initDataUnsafe.user) || { id:0, first_name:"مهمان" };
+const startParam = (tg.initDataUnsafe && tg.initDataUnsafe.start_param) || null;
+
+/* =========================================================
+   State + persistence (Telegram CloudStorage + localStorage fallback)
+   ========================================================= */
+const STORAGE_KEY = "novaCoinState_v1";
+function defaultState(){
+  return {
+    userId: tgUser.id,
+    coins: 0,
+    totalEarned: 0,
+    totalTaps: 0,
+    energy: 1000,
+    boosts: { multitap:0, energy:0, recharge:0, autobot:0 },
+    tasksDone: {},
+    lastDaily: null,
+    dailyStreak: 0,
+    lastPassiveCollect: Date.now(),
+    referrals: 0,
+    referralEarned: 0,
+    referredBy: startParam || null,
+    createdAt: Date.now(),
+  };
+}
+let state = defaultState();
+
+function cloudGet(key){
+  return new Promise(function(resolve){
+    if(tg.CloudStorage && tg.CloudStorage.getItem){
+      try{
+        tg.CloudStorage.getItem(key, function(err, val){ resolve(err ? null : val); });
+      }catch(e){ resolve(null); }
+    } else resolve(null);
+  });
+}
+function cloudSet(key, value){
+  try{ tg.CloudStorage && tg.CloudStorage.setItem && tg.CloudStorage.setItem(key, value); }catch(e){}
+}
+async function loadState(){
+  let raw = await cloudGet(STORAGE_KEY);
+  if(!raw){ try{ raw = localStorage.getItem(STORAGE_KEY); }catch(e){} }
+  if(raw){
+    try{ state = Object.assign(defaultState(), JSON.parse(raw)); }catch(e){ state = defaultState(); }
+  }
+}
+let saveDirty = false;
+function markDirty(){ saveDirty = true; }
+function persist(){
+  if(!saveDirty) return;
+  saveDirty = false;
+  const json = JSON.stringify(state);
+  try{ localStorage.setItem(STORAGE_KEY, json); }catch(e){}
+  cloudSet(STORAGE_KEY, json);
+}
+setInterval(persist, 2500);
+window.addEventListener("blur", persist);
+document.addEventListener("visibilitychange", function(){ if(document.hidden) persist(); });
+
+/* =========================================================
+   Derived values
+   ========================================================= */
+function perTap(){ return 1 + state.boosts.multitap * BOOSTS.multitap.effectPerLevel; }
+function maxEnergy(){ return 1000 + state.boosts.energy * BOOSTS.energy.effectPerLevel; }
+function regenRate(){ return CONFIG.ENERGY_REGEN_PER_SEC + state.boosts.recharge * BOOSTS.recharge.effectPerLevel; }
+function passivePerHour(){ return state.boosts.autobot * BOOSTS.autobot.effectPerLevel; }
+function currentLeagueIndex(){
+  let idx = 0;
+  for(let i=0;i<LEAGUES.length;i++){ if(state.totalEarned >= LEAGUES[i].min) idx = i; }
+  return idx;
+}
+function fmt(n){
+  n = Math.floor(n);
+  return n.toLocaleString("en-US");
+}
+
+/* =========================================================
+   Starfield background
+   ========================================================= */
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+let stars = [];
+function resizeCanvas(){
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const count = Math.floor((canvas.width*canvas.height)/9000);
+  stars = Array.from({length:count}, function(){
+    return {
+      x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+      r:Math.random()*1.4+0.3, s:Math.random()*0.02+0.005, a:Math.random()*Math.PI*2
+    };
+  });
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = "#080a16";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  for(let i=0;i<stars.length;i++){
+    const st = stars[i];
+    st.a += st.s;
+    const alpha = 0.35 + Math.sin(st.a)*0.35;
+    ctx.beginPath();
+    ctx.arc(st.x, st.y, st.r, 0, Math.PI*2);
+    ctx.fillStyle = "rgba(238,240,255," + Math.max(0,alpha) + ")";
+    ctx.fill();
+  }
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+/* =========================================================
+   DOM refs
+   ========================================================= */
+function el(id){ return document.getElementById(id); }
+const balanceNum = el("balanceNum"), hourRate = el("hourRate");
+const levelBarFill = el("levelBarFill"), levelCurrentLbl = el("levelCurrentLbl"), levelNextLbl = el("levelNextLbl");
+const energyVal = el("energyVal"), energyMax = el("energyMax"), energyBarFill = el("energyBarFill");
+const coinBtn = el("coinBtn"), tapArea = el("tapArea");
+const collectBubble = el("collectBubble"), collectAmount = el("collectAmount");
+const avatar = el("avatar"), profileName = el("profileName"), leagueTag = el("leagueTag");
+const toastEl = el("toast");
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(function(){ toastEl.classList.remove("show"); }, 1800);
+}
+
+/* =========================================================
+   Render
+   ========================================================= */
+function render(){
+  balanceNum.textContent = fmt(state.coins);
+  hourRate.textContent = "+" + fmt(passivePerHour());
+
+  const li = currentLeagueIndex();
+  const cur = LEAGUES[li];
+  const next = LEAGUES[li+1];
+  leagueTag.textContent = cur.name;
+  levelCurrentLbl.textContent = cur.name;
+  if(next){
+    levelNextLbl.textContent = next.name;
+    const span = next.min - cur.min;
+    const prog = Math.min(1, (state.totalEarned - cur.min) / span);
+    levelBarFill.style.width = (prog*100).toFixed(1) + "%";
+  } else {
+    levelNextLbl.textContent = "حداکثر رتبه";
+    levelBarFill.style.width = "100%";
+  }
+
+  const mx = maxEnergy();
+  energyVal.textContent = fmt(state.energy);
+  energyMax.textContent = fmt(mx);
+  energyBarFill.style.width = Math.min(100, (state.energy/mx)*100) + "%";
+
+  profileName.textContent = tgUser.first_name || "مهمان";
+  if(tgUser.photo_url){
+    avatar.innerHTML = '<img src="'+tgUser.photo_url+'" alt="">';
+  } else {
+    avatar.textContent = (tgUser.first_name||"?").charAt(0).toUpperCase();
+  }
+}
+
+/* =========================================================
+   Tap handling
+   ========================================================= */
+function spawnFloatText(x, y, text){
+  const t = document.createElement("div");
+  t.className = "float-txt";
+  t.textContent = text;
+  t.style.left = x + "px"; t.style.top = y + "px";
+  tapArea.appendChild(t);
+  let ty = 0, op = 1;
+  function anim(){
+    ty -= 2.2; op -= 0.02;
+    t.style.transform = "translate(-50%, " + ty + "px)";
+    t.style.opacity = op;
+    if(op > 0) requestAnimationFrame(anim); else t.remove();
+  }
+  requestAnimationFrame(anim);
+}
+function spawnParticles(cx, cy){
+  for(let i=0;i<8;i++){
+    const p = document.createElement("div");
+    p.className = "particle";
+    p.style.left = cx+"px"; p.style.top = cy+"px";
+    tapArea.appendChild(p);
+    const angle = (Math.PI*2*i)/8 + Math.random()*0.4;
+    const dist = 40 + Math.random()*30;
+    const dx = Math.cos(angle)*dist, dy = Math.sin(angle)*dist;
+    let progress = 0;
+    (function(p, dx, dy){
+      function anim(){
+        progress += 0.06;
+        p.style.transform = "translate(" + (dx*progress) + "px, " + (dy*progress) + "px)";
+        p.style.opacity = 1-progress;
+        if(progress < 1) requestAnimationFrame(anim); else p.remove();
+      }
+      requestAnimationFrame(anim);
+    })(p, dx, dy);
+  }
+}
+function spawnRing(){
+  const ring = document.createElement("div");
+  ring.className = "ring";
+  const size = coinBtn.offsetWidth;
+  ring.style.width = size+"px"; ring.style.height = size+"px";
+  ring.style.left = coinBtn.offsetLeft + "px"; ring.style.top = coinBtn.offsetTop + "px";
+  coinBtn.parentElement.appendChild(ring);
+  let scale = 1, op = 0.8;
+  function anim(){
+    scale += 0.035; op -= 0.03;
+    ring.style.transform = "scale(" + scale + ")";
+    ring.style.opacity = op;
+    if(op > 0) requestAnimationFrame(anim); else ring.remove();
+  }
+  requestAnimationFrame(anim);
+}
+
+function handleTap(e){
+  if(state.energy < 1){
+    coinBtn.style.transform = "scale(0.97)";
+    setTimeout(function(){ coinBtn.style.transform=""; }, 100);
+    showToast("انرژی تموم شده! صبر کن شارژ بشه ⚡");
+    return;
+  }
+  const point = e.changedTouches ? e.changedTouches[0] : e;
+  const rect = tapArea.getBoundingClientRect();
+  const x = point.clientX - rect.left;
+  const y = point.clientY - rect.top;
+
+  const gain = perTap();
+  const prevLeague = currentLeagueIndex();
+
+  state.coins += gain;
+  state.totalEarned += gain;
+  state.totalTaps += 1;
+  state.energy = Math.max(0, state.energy - 1);
+  markDirty();
+
+  spawnFloatText(x, y - 20, "+"+gain);
+  spawnParticles(x, y);
+  spawnRing();
+  try{ tg.HapticFeedback.impactOccurred("light"); }catch(err){}
+
+  const newLeague = currentLeagueIndex();
+  if(newLeague > prevLeague) triggerLevelUp(newLeague);
+
+  render();
+}
+coinBtn.addEventListener("pointerdown", handleTap);
+
+/* energy regen loop */
+setInterval(function(){
+  const mx = maxEnergy();
+  if(state.energy < mx){
+    state.energy = Math.min(mx, state.energy + regenRate());
+    markDirty();
+    render();
+  }
+}, 1000);
+
+/* =========================================================
+   Passive income (autobot)
+   ========================================================= */
+function checkPassiveIncome(){
+  const perHour = passivePerHour();
+  if(perHour <= 0) return;
+  const now = Date.now();
+  const hoursElapsed = Math.min(CONFIG.MAX_OFFLINE_HOURS, (now - state.lastPassiveCollect) / 3600000);
+  const amount = Math.floor(perHour * hoursElapsed);
+  if(amount > 0){
+    collectBubble.classList.remove("hidden");
+    collectAmount.textContent = "+" + fmt(amount);
+    collectBubble.onclick = function(){
+      state.coins += amount;
+      state.totalEarned += amount;
+      state.lastPassiveCollect = Date.now();
+      markDirty();
+      collectBubble.classList.add("hidden");
+      showToast("سکه‌ها برداشت شد 🛰️");
+      render();
+    };
+  }
+}
+setInterval(checkPassiveIncome, 15000);
+
+/* =========================================================
+   Navigation between screens
+   ========================================================= */
+const navBtns = document.querySelectorAll(".nav-btn");
+navBtns.forEach(function(btn){
+  btn.addEventListener("click", function(){
+    const target = btn.dataset.screen;
+    navBtns.forEach(function(b){ b.classList.toggle("active", b===btn); });
+    if(target === "mine"){
+      document.querySelectorAll(".screen.open").forEach(function(s){ s.classList.remove("open"); });
+    } else {
+      openScreen(target);
+    }
+  });
+});
+el("statsShortcut").addEventListener("click", function(){
+  navBtns.forEach(function(b){ b.classList.toggle("active", b.dataset.screen==="stats"); });
+  openScreen("stats");
+});
+function openScreen(name){
+  document.querySelectorAll(".screen").forEach(function(s){ s.classList.remove("open"); });
+  const s = document.getElementById("screen-"+name);
+  if(s){ s.classList.add("open"); renderScreen(name); }
+}
+document.querySelectorAll("[data-close]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll(".screen.open").forEach(function(s){ s.classList.remove("open"); });
+    navBtns.forEach(function(b){ b.classList.toggle("active", b.dataset.screen==="mine"); });
+  });
+});
+function renderScreen(name){
+  if(name==="boost") renderBoosts();
+  if(name==="tasks") renderTasks();
+  if(name==="friends") renderFriends();
+  if(name==="stats") renderStats();
+}
+
+/* =========================================================
+   Boosts screen
+   ========================================================= */
+function renderBoosts(){
+  const list = el("boostList");
+  list.innerHTML = "";
+  Object.keys(BOOSTS).forEach(function(key){
+    const b = BOOSTS[key];
+    const lvl = state.boosts[key];
+    const maxed = lvl >= b.maxLevel;
+    const cost = Math.floor(b.baseCost * Math.pow(b.costMul, lvl));
+    const canAfford = state.coins >= cost && !maxed;
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<div class="card-icon" style="background:'+b.bg+';color:'+b.color+'">'+b.icon+'</div>'+
+      '<div class="card-main">'+
+        '<div class="card-title">'+b.title+' <span style="color:var(--text-dim);font-weight:600">Lv.'+lvl+'</span></div>'+
+        '<div class="card-desc">'+b.desc+' · فعلی: '+b.valueLabel(lvl)+'</div>'+
+      '</div>'+
+      '<button class="card-action '+(canAfford?'btn-primary':'btn-outline')+'" '+(maxed?'disabled':'')+' data-key="'+key+'">'+
+        (maxed? "حداکثر" : fmt(cost))+
+      '</button>';
+    list.appendChild(card);
+  });
+  list.querySelectorAll("button[data-key]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      const key = btn.dataset.key;
+      const b = BOOSTS[key];
+      const lvl = state.boosts[key];
+      const cost = Math.floor(b.baseCost * Math.pow(b.costMul, lvl));
+      if(state.coins < cost || lvl >= b.maxLevel) return;
+      state.coins -= cost;
+      state.boosts[key] += 1;
+      state.lastPassiveCollect = Date.now();
+      markDirty();
+      try{ tg.HapticFeedback.notificationOccurred("success"); }catch(e){}
+      completeTaskAuto("boostPurchased");
+      showToast(b.title + " ارتقا یافت!");
+      render();
+      renderBoosts();
+    });
+  });
+}
+
+/* =========================================================
+   Tasks screen
+   ========================================================= */
+function completeTaskAuto(flag){
+  TASKS.forEach(function(t){
+    if(t.autoCheck === flag && !state.tasksDone[t.id]){
+      state.tasksDone[t.id] = true;
+      state.coins += t.reward;
+      state.totalEarned += t.reward;
+      markDirty();
+    }
+  });
+}
+function renderTasks(){
+  const list = el("taskList");
+  list.innerHTML = "";
+  TASKS.forEach(function(t){
+    const done = !!state.tasksDone[t.id];
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<div class="card-icon" style="background:rgba(255,184,77,0.12)">'+t.icon+'</div>'+
+      '<div class="card-main">'+
+        '<div class="card-title">'+t.title+'</div>'+
+        '<div class="card-desc">'+t.desc+' · جایزه: '+fmt(t.reward)+' سکه</div>'+
+      '</div>'+
+      '<button class="card-action '+(done?'btn-done':'btn-primary')+'" data-id="'+t.id+'" '+(done?'disabled':'')+'>'+
+        (done? "انجام شد ✓" : "شروع")+
+      '</button>';
+    list.appendChild(card);
+  });
+  list.querySelectorAll("button[data-id]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      const t = TASKS.filter(function(x){ return x.id===btn.dataset.id; })[0];
+      if(!t || state.tasksDone[t.id]) return;
+      if(t.url){ try{ window.open(t.url,"_blank"); }catch(e){} }
+      btn.textContent = "در حال بررسی...";
+      btn.disabled = true;
+      setTimeout(function(){
+        state.tasksDone[t.id] = true;
+        state.coins += t.reward;
+        state.totalEarned += t.reward;
+        markDirty();
+        showToast("جایزه دریافت شد: +" + fmt(t.reward));
+        render();
+        renderTasks();
+      }, 1400);
+    });
+  });
+}
+
+/* =========================================================
+   Friends screen
+   ========================================================= */
+function renderFriends(){
+  el("refCount").textContent = fmt(state.referrals);
+  el("refEarned").textContent = fmt(state.referralEarned);
+  const link = "https://t.me/"+CONFIG.BOT_USERNAME+"/"+CONFIG.APP_SHORT_NAME+"?startapp=ref_"+state.userId;
+  el("refLinkInput").value = link;
+  el("copyRefBtn").onclick = function(){
+    navigator.clipboard && navigator.clipboard.writeText(link);
+    showToast("لینک کپی شد");
+  };
+  el("shareRefBtn").onclick = function(){
+    const shareUrl = "https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent("بیا با من NOVA COIN بازی کن و سکه رایگان بگیر 🚀");
+    try{ tg.openTelegramLink ? tg.openTelegramLink(shareUrl) : window.open(shareUrl,"_blank"); }
+    catch(e){ window.open(shareUrl,"_blank"); }
+  };
+}
+
+/* if this session was opened via a referral link, grant a one-time welcome bonus */
+function grantReferralWelcomeIfNeeded(){
+  if(state.referredBy && !state.tasksDone["_ref_welcome"]){
+    state.tasksDone["_ref_welcome"] = true;
+    state.coins += CONFIG.REFERRAL_BONUS;
+    state.totalEarned += CONFIG.REFERRAL_BONUS;
+    markDirty();
+    showToast("خوش اومدی! " + fmt(CONFIG.REFERRAL_BONUS) + " سکه هدیه گرفتی 🎁");
+  }
+}
+
+/* =========================================================
+   Stats screen
+   ========================================================= */
+function renderStats(){
+  el("statTotalEarned").textContent = fmt(state.totalEarned);
+  el("statTotalTaps").textContent = fmt(state.totalTaps);
+  el("statPerTap").textContent = fmt(perTap());
+  el("statStreak").textContent = fmt(state.dailyStreak);
+  const li = currentLeagueIndex();
+  el("statLeagueName").textContent = LEAGUES[li].name;
+  const next = LEAGUES[li+1];
+  el("statLeagueNext").textContent = next
+    ? "تا رتبه بعدی: " + fmt(next.min - state.totalEarned) + " سکه"
+    : "به بالاترین رتبه رسیدی!";
+}
+el("resetBtn").addEventListener("click", function(){
+  if(confirm("مطمئنی؟ همه پیشرفتت پاک می‌شه.")){
+    state = defaultState();
+    markDirty(); persist(); render();
+    renderStats();
+    showToast("پیشرفت ریست شد");
+  }
+});
+
+/* =========================================================
+   Daily reward
+   ========================================================= */
+const DAILY_REWARDS = [1000, 1500, 2500, 4000, 6000, 9000, 15000];
+function isNewDay(ts){
+  if(!ts) return true;
+  const a = new Date(ts), b = new Date();
+  return a.toDateString() !== b.toDateString();
+}
+function checkDaily(){
+  if(isNewDay(state.lastDaily)){
+    const wasYesterday = state.lastDaily && (Date.now() - state.lastDaily) < 1000*60*60*48;
+    state._pendingStreak = wasYesterday ? Math.min(6, state.dailyStreak) : 0;
+    renderDailyModal();
+    el("dailyModal").classList.remove("hidden");
+  }
+}
+function renderDailyModal(){
+  const row = el("streakRow");
+  row.innerHTML = "";
+  DAILY_REWARDS.forEach(function(r, i){
+    const d = document.createElement("div");
+    d.className = "streak-day" + (i===state._pendingStreak ? " active" : "");
+    d.innerHTML = '<div class="d-coin">🪙</div><div>'+(i+1)+'</div>';
+    row.appendChild(d);
+  });
+}
+el("claimDailyBtn").addEventListener("click", function(){
+  const idx = state._pendingStreak || 0;
+  const reward = DAILY_REWARDS[idx];
+  state.coins += reward;
+  state.totalEarned += reward;
+  state.dailyStreak = idx + 1;
+  state.lastDaily = Date.now();
+  markDirty();
+  el("dailyModal").classList.add("hidden");
+  showToast("جایزه روزانه: +" + fmt(reward));
+  render();
+});
+el("closeDailyBtn").addEventListener("click", function(){
+  el("dailyModal").classList.add("hidden");
+});
+
+/* =========================================================
+   Level up modal
+   ========================================================= */
+function triggerLevelUp(idx){
+  el("newLeagueName").textContent = LEAGUES[idx].name;
+  el("levelUpModal").classList.remove("hidden");
+  try{ tg.HapticFeedback.notificationOccurred("success"); }catch(e){}
+}
+el("closeLevelUpBtn").addEventListener("click", function(){
+  el("levelUpModal").classList.add("hidden");
+});
+
+/* =========================================================
+   Boot
+   ========================================================= */
+async function boot(){
+  await loadState();
+  grantReferralWelcomeIfNeeded();
+  checkPassiveIncome();
+  render();
+  checkDaily();
+}
+boot();
+
+})();
+</script>
+</body>
+</html>
